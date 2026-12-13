@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNLOCK ALL FF — Demonstração</title>
+<style>
+:root{--bg:#090a10;--panel:#151722;--panel2:#202333;--red:#ff343d;--gold:#ffc857;--muted:#a8adbd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29121b 0,#090a10 48%);color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:920px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:clamp(21px,5vw,32px)}.brand span{color:var(--red)}
+.pill{font-size:11px;color:#ffd9a0;border:1px solid #76522b;background:#392916;padding:7px 10px;border-radius:30px}
+.hero{background:linear-gradient(120deg,#27121a,#171a27);border:1px solid #55303a;border-radius:18px;padding:20px;margin-bottom:16px}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,5vw,30px)}.hero p{margin:0;color:#c5c8d3;line-height:1.45;font-size:14px}
+.notice{margin-top:13px;background:#332018;border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;color:#ffe1ad;font-size:12px;line-height:1.4}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.search{flex:1;min-width:180px;background:var(--panel);border:1px solid #34394b;color:white;border-radius:10px;padding:12px;font-size:14px;outline:none}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px;margin-bottom:14px}
+.tab{white-space:nowrap;border:1px solid #34394b;background:var(--panel);color:#d7d9e1;border-radius:9px;padding:10px 13px;font-weight:700}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.item{background:linear-gradient(160deg,#202333,#131620);border:1px solid #303548;border-radius:14px;padding:13px;min-height:150px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.art{font-size:39px;height:54px;display:grid;place-items:center;filter:drop-shadow(0 5px 8px #0008)}
+.item h3{font-size:13px;margin:8px 0 5px}.item small{color:var(--muted);font-size:11px}
+.preview{margin-top:auto;width:100%;border:0;border-radius:8px;background:#383d50;color:white;padding:9px;font-weight:800}
+.preview.selected{background:#246b4b}
+.empty{color:var(--muted);text-align:center;padding:35px;grid-column:1/-1}
+.status{margin:15px 0 0;padding:12px;border-radius:10px;background:#151722;color:#cbd0dc;font-size:13px;min-height:42px}
+footer{text-align:center;color:#747b8d;font-size:11px;padding:22px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">UNLOCK <span>ALL</span> FF</div>
+    <div class="pill">PAINEL DEMO • HTML</div>
+  </header>
+  <section class="hero">
+    <h1>Catálogo de itens</h1>
+    <p>Explore categorias e selecione itens para montar sua coleção demonstrativa.</p>
+    <div class="notice"><b>Modo demonstração:</b> este painel não se conecta ao Free Fire, não desbloqueia itens reais e não altera sua conta.</div>
+  </section>
+  <div class="toolbar">
+    <input id="search" class="search" type="search" placeholder="Pesquisar item..." aria-label="Pesquisar item">
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-cat="Todos">Todos</button>
+    <button class="tab" data-cat="Armas">Armas</button>
+    <button class="tab" data-cat="Roupas">Roupas</button>
+    <button class="tab" data-cat="Emotes">Emotes</button>
+    <button class="tab" data-cat="Mochilas">Mochilas</button>
+    <button class="tab" data-cat="Outros">Outros</button>
+  </nav>
+  <main class="grid" id="grid"></main>
+  <div class="status" id="status" aria-live="polite">Nenhum item selecionado.</div>
+  <footer>UNLOCK ALL FF — projeto demonstrativo independente, não oficial e sem vínculo com a Garena.</footer>
+</div>
+<script>
+const items=[
+ {name:"Rifle futurista",cat:"Armas",icon:"🔫",desc:"Skin ilustrativa"},
+ {name:"SMG neon",cat:"Armas",icon:"⚡",desc:"Skin ilustrativa"},
+ {name:"Katana rubra",cat:"Armas",icon:"🗡️",desc:"Visual de demonstração"},
+ {name:"Conjunto urbano",cat:"Roupas",icon:"🥷",desc:"Roupa ilustrativa"},
+ {name:"Jaqueta lendária",cat:"Roupas",icon:"🧥",desc:"Roupa ilustrativa"},
+ {name:"Look cyber",cat:"Roupas",icon:"🦾",desc:"Roupa ilustrativa"},
+ {name:"Dança comemorativa",cat:"Emotes",icon:"💃",desc:"Emote ilustrativo"},
+ {name:"Pose de vitória",cat:"Emotes",icon:"🏆",desc:"Emote ilustrativo"},
+ {name:"Mochila tática",cat:"Mochilas",icon:"🎒",desc:"Acessório ilustrativo"},
+ {name:"Mochila neon",cat:"Mochilas",icon:"🎒",desc:"Acessório ilustrativo"},
+ {name:"Asa brilhante",cat:"Outros",icon:"🪂",desc:"Item ilustrativo"},
+ {name:"Prancha espacial",cat:"Outros",icon:"🚀",desc:"Item ilustrativo"}
+];
+let category="Todos", selected=new Set();
+const grid=document.getElementById("grid"), search=document.getElementById("search"), status=document.getElementById("status");
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const shown=items.filter(x=>(category==="Todos"||x.cat===category)&&x.name.toLowerCase().includes(q));
+ grid.innerHTML="";
+ if(!shown.length){grid.innerHTML='<div class="empty">Nenhum item encontrado.</div>';return}
+ shown.forEach((x)=>{
+  const card=document.createElement("article");card.className="item";
+  const art=document.createElement("div");art.className="art";art.textContent=x.icon;
+  const title=document.createElement("h3");title.textContent=x.name;
+  const desc=document.createElement("small");desc.textContent=x.desc+" • "+x.cat;
+  const btn=document.createElement("button");btn.className="preview"+(selected.has(x.name)?" selected":"");
+  btn.textContent=selected.has(x.name)?"✓ Selecionado":"Selecionar";
+  btn.onclick=()=>{if(selected.has(x.name))selected.delete(x.name);else selected.add(x.name);status.textContent=selected.size?selected.size+" item(ns) selecionado(s): "+[...selected].join(", "):"Nenhum item selecionado.";render()};
+  card.append(art,title,desc,btn);grid.append(card);
+ });
+}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelector(".tab.active").classList.remove("active");btn.classList.add("active");category=btn.dataset.cat;render();
+}));
+search.addEventListener("input",render);render();
+</script>
+</body>
+</html>
